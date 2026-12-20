@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "title": "Serigne Ismaïla Souane, développeur full-stack orienté Data Engineering",
+    "description": "Portfolio de Serigne Ismaïla Souane, développeur full-stack junior orienté Data Engineering, en Master 2 Systèmes d'Information à l'Université Alioune Diop de Bambey (UADB). Basé à Dakar."
+  },
+  "header": {
+    "skip": "Aller au contenu",
+    "home": "Accueil",
+    "language": "Langue",
+    "themeToggle": "Changer de thème, clair ou sombre"
+  },
+  "hero": {
+    "eyebrow": "Dakar, Sénégal · Master 2 Systèmes d'Information, UADB (Bambey)",
+    "role": "Développeur full-stack junior, orienté Data Engineering.",
+    "lead": "Je construis des pipelines de données et les applications qui s'appuient dessus. Je cherche un stage en Data Engineering ou en développement full-stack ou backend.",
+    "contact": "Me contacter",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "portraitAlt": "Portrait de Serigne Ismaïla Souane",
+    "projects": "Voir les projets"
+  },
+  "pipeline": {
+    "title": "Un de mes pipelines : Olist streaming",
+    "caption": "Chiffres mesurés sur le projet, réalisé en binôme avec Moussa NIANG.",
+    "pause": "Mettre l'animation en pause",
+    "play": "Relancer l'animation",
+    "rejectsLabel": "Écartés",
+    "stages": [
+      {
+        "kind": "Source",
+        "name": "Simulateur Python",
+        "note": "500 messages par seconde"
+      },
+      {
+        "kind": "Ingestion",
+        "name": "Kafka",
+        "note": "topic olist.orders, 4 partitions",
+        "flow": "197 664 événements"
+      },
+      {
+        "kind": "Transformation",
+        "name": "Spark Structured Streaming",
+        "note": "cluster Docker, 2 workers",
+        "flow": "dont 1 % d'anomalies simulées",
+        "rejects": [
+          "1 449 en quarantaine",
+          "478 doublons supprimés"
+        ]
+      },
+      {
+        "kind": "Stockage",
+        "name": "Parquet sur S3",
+        "note": "sortie du flux validé",
+        "flow": "195 737 valides"
+      },
+      {
+        "kind": "Entraînement",
+        "name": "EMR",
+        "note": "step terminé en 1 min 41 s",
+        "flow": "56 559 lignes d'entraînement"
+      }
+    ]
+  },
+  "figures": {
+    "title": "Chiffres mesurés",
+    "intro": "Chaque chiffre vient d'un projet réel et renvoie à sa source.",
+    "sourceLabel": "Source",
+    "items": [
+      {
+        "value": "6 min 35 s",
+        "label": "pour rejouer 2 ans d'historique de commandes à 500 messages par seconde",
+        "source": "Olist streaming, avec Moussa NIANG"
+      },
+      {
+        "value": "99 441 → 1",
+        "label": "document examiné pour retrouver un client, une fois l'index en place",
+        "source": "MongoDB Olist"
+      },
+      {
+        "value": "7,7 s",
+        "label": "pour qu'Eureka déclare une instance hors service, healthcheck activé",
+        "source": "sante-uadb, avec Moussa NIANG"
+      },
+      {
+        "value": "39 / 700",
+        "label": "candidats retenus au bootcamp AI Programming de Dakar, novembre 2026",
+        "source": "Attestation de participation"
+      }
+    ]
+  },
+  "footer": {
+    "contact": "Contact",
+    "email": "Email"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "projects": "Projets",
+    "cv": "CV"
+  },
+  "projects": {
+    "metaTitle": "Projets · Serigne Ismaïla Souane",
+    "title": "Projets",
+    "intro": "Des pipelines de données, des systèmes répartis et des applications complètes. Chaque projet indique son équipe ; les chiffres figurent dans les fiches, avec leur source.",
+    "filterLabel": "Filtrer les projets",
+    "filters": {
+      "done": "Publiés",
+      "data": "Data",
+      "fullstack": "Full-stack",
+      "distributed": "Systèmes répartis",
+      "in-progress": "En cours",
+      "planned": "À venir"
+    },
+    "categories": {
+      "data": "Data",
+      "fullstack": "Full-stack",
+      "distributed": "Systèmes répartis"
+    },
+    "status": {
+      "in-progress": "En cours",
+      "planned": "À venir"
+    },
+    "count": "{count, plural, =0 {Aucun projet} one {# projet} other {# projets}}",
+    "openCase": "Lire la fiche",
+    "github": "Code sur GitHub",
+    "demo": "Voir la démo",
+    "back": "Tous les projets",
+    "sections": {
+      "problem": "Problème",
+      "solution": "Solution",
+      "architecture": "Architecture",
+      "architectureHint": "Survolez le schéma, ou placez-y le focus, pour voir circuler les données.",
+      "role": "Mon rôle",
+      "method": "Méthode",
+      "results": "Résultats mesurés",
+      "figures": "Figures",
+      "limits": "Limites",
+      "links": "Liens",
+      "stack": "Stack",
+      "source": "Source"
+    },
+    "architectureLabel": "Schéma de la chaîne de traitement, étape par étape",
+    "todo": "Reste à faire",
+    "coursework": {
+      "title": "Travaux de cours",
+      "intro": "Des exercices et travaux pratiques réalisés pendant mes études. Ils ne sont pas présentés comme des projets aboutis."
+    }
+  },
+  "cv": {
+    "metaTitle": "CV · Serigne Ismaïla Souane",
+    "download": "Télécharger le CV (PDF)",
+    "portraitAlt": "Portrait de Serigne Ismaïla Souane",
+    "profile": "Profil",
+    "skills": "Compétences",
+    "experience": "Expériences",
+    "projects": "Projets",
+    "education": "Formation",
+    "certifications": "Certifications",
+    "languages": "Langues et engagement",
+    "languagesLabel": "Langues",
+    "communityLabel": "Engagement",
+    "caseStudy": "Lire la fiche.",
+    "allProjects": "Voir tous les projets"
+  },
+  "notFound": {
+    "code": "Erreur 404",
+    "title": "Page introuvable",
+    "text": "Cette adresse ne correspond à aucune page du site. Elle a peut-être changé depuis l'ancienne version du portfolio.",
+    "home": "Retour à l'accueil",
+    "projects": "Voir les projets"
+  }
+}

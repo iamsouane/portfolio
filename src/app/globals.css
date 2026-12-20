@@ -1,0 +1,314 @@
+@import "tailwindcss";
+
+/* Palette Cyprus/Sand. Idée de mise en page : texte calé à gauche,
+   le pipeline occupe toute la largeur comme un schéma d'exécution. */
+:root {
+  --bg: #f0ede5; /* Sand */
+  --surface: #f8f6f1;
+  --surface-2: #e5e0d5; /* Sand foncé */
+  --line: #cfc8b8;
+  --ink: #0e2422;
+  --ink-muted: #45585a;
+  --primary: #004643; /* Cyprus */
+  --primary-hover: #065f5b;
+  --on-primary: #f0ede5;
+  --accent: #f59e0b; /* ambre : flux de données uniquement */
+  --accent-ink: #8a4b0a;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #001b19; /* Cyprus très foncé */
+  --surface: #002826;
+  --surface-2: #003330;
+  --line: #0f4a46;
+  --ink: #f0ede5;
+  --ink-muted: #a9bdb8;
+  --primary: #f0ede5;
+  --primary-hover: #e5e0d5;
+  --on-primary: #003330;
+  --accent: #f59e0b;
+  --accent-ink: #fbbf24;
+  color-scheme: dark;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- Pipeline du hero ---------- */
+
+.pipeline {
+  --flow-period: 3.6s;
+}
+
+.flow {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ligne pointillée du lien entre deux étapes. */
+.flow::before {
+  content: "";
+  position: absolute;
+  background-image: linear-gradient(var(--line) 60%, transparent 0);
+  background-size: 2px 8px;
+  left: calc(50% - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+
+/* Le « runner » a la taille du lien ; son paquet est posé à son extrémité.
+   On ne déplace que le runner, avec transform. */
+.runner {
+  position: absolute;
+  inset: 0;
+  transform: translateY(-100%);
+  animation: flow-y var(--flow-period) linear infinite;
+  /* Décalage par étape (--i) et par paquet (--k) : le flux avance de gauche à droite. */
+  animation-delay: calc(var(--i, 0) * 0.45s - var(--k, 0) * var(--flow-period) / 2 - var(--flow-period));
+  will-change: transform;
+}
+
+.runner::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+  left: calc(50% - 4px);
+  bottom: 0;
+}
+
+@keyframes flow-y {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(8px);
+  }
+}
+
+@keyframes flow-x {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(8px);
+  }
+}
+
+@media (min-width: 80rem) {
+  [data-wide] .flow::before {
+    background-image: linear-gradient(90deg, var(--line) 60%, transparent 0);
+    background-size: 8px 2px;
+    left: 0;
+    right: 0;
+    top: calc(50% - 1px);
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  [data-wide] .runner {
+    transform: translateX(-100%);
+    animation-name: flow-x;
+  }
+
+  [data-wide] .runner::after {
+    left: auto;
+    right: 0;
+    bottom: auto;
+    top: calc(50% - 4px);
+  }
+}
+
+/* Une étape s'allume quand un paquet lui arrive : même période que les paquets
+   (deux par lien), même décalage. Seule l'opacité du halo est animée. */
+.stage-lit::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: stage-lit calc(var(--flow-period) / 2) ease-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.45s - var(--flow-period));
+}
+
+@keyframes stage-lit {
+  0% {
+    opacity: 1;
+  }
+  40%,
+  94% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* En pause : bouton, ou pipeline hors écran. */
+.pipeline[data-paused="true"] .runner,
+.pipeline[data-paused="true"] .stage-lit::after,
+.pipeline[data-offscreen="true"] .runner,
+.pipeline[data-offscreen="true"] .stage-lit::after {
+  animation-play-state: paused;
+}
+
+/* Schéma des fiches : immobile au repos, il s'anime au survol ou au focus. */
+.pipeline[data-trigger="hover"] .runner,
+.pipeline[data-trigger="hover"] .stage-lit::after {
+  animation-play-state: paused;
+  visibility: hidden;
+}
+
+.pipeline[data-trigger="hover"]:is(:hover, :focus-within, :focus) .runner,
+.pipeline[data-trigger="hover"]:is(:hover, :focus-within, :focus) .stage-lit::after {
+  animation-play-state: running;
+  visibility: visible;
+}
+
+/* ---------- Entrée du hero : apparition douce et décalée ---------- */
+
+.enter {
+  animation: enter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0) * 110ms + 60ms);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .runner {
+    animation: none;
+    transform: none;
+    opacity: 0;
+  }
+
+  .stage-lit::after,
+  .enter {
+    animation: none;
+  }
+
+  .pipeline-control {
+    display: none;
+  }
+}
+
+/* ---------- Impression : sert à produire le PDF du CV (scripts/cv-pdf.sh) ---------- */
+
+@page {
+  size: A4;
+  margin: 13mm 14mm;
+}
+
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f3f1ec;
+    --line: #c9c4b8;
+    --ink: #111827;
+    --ink-muted: #374151;
+    --primary: #004643;
+    --on-primary: #ffffff;
+    --accent: #f59e0b;
+    --accent-ink: #8a4b0a;
+    color-scheme: light;
+  }
+
+  body > a:first-child,
+  body > header,
+  body > footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .enter {
+    animation: none;
+  }
+
+  html {
+    font-size: 11.5px;
+  }
+
+  .cv {
+    max-width: none;
+    padding: 0;
+  }
+
+  .cv-photo {
+    display: none;
+  }
+
+  .cv-block {
+    padding-top: 0.6rem;
+  }
+
+  .cv .space-y-8 > * + * {
+    margin-top: 0.9rem;
+  }
+
+  .cv-item {
+    break-inside: avoid;
+  }
+
+  .cv a {
+    text-decoration: none;
+  }
+}
