@@ -197,17 +197,43 @@ h3 {
   animation-play-state: paused;
 }
 
-/* Schéma des fiches : immobile au repos, il s'anime au survol ou au focus. */
+/* Schéma des fiches : immobile au repos. Il s'anime au survol (souris),
+   au focus clavier, ou quand on le touche (ArchitectureFigure, data-active).
+   Le survol est réservé aux appareils qui en ont un : sur mobile, le :hover
+   « collant » après un toucher empêcherait d'arrêter l'animation. */
 .pipeline[data-trigger="hover"] .runner,
 .pipeline[data-trigger="hover"] .stage-lit::after {
   animation-play-state: paused;
   visibility: hidden;
 }
 
-.pipeline[data-trigger="hover"]:is(:hover, :focus-within, :focus) .runner,
-.pipeline[data-trigger="hover"]:is(:hover, :focus-within, :focus) .stage-lit::after {
+.pipeline[data-trigger="hover"]:is(:focus-visible, :has(:focus-visible), [data-active="true"]) .runner,
+.pipeline[data-trigger="hover"]:is(:focus-visible, :has(:focus-visible), [data-active="true"]) .stage-lit::after {
   animation-play-state: running;
   visibility: visible;
+}
+
+@media (hover: hover) {
+  .pipeline[data-trigger="hover"]:hover .runner,
+  .pipeline[data-trigger="hover"]:hover .stage-lit::after {
+    animation-play-state: running;
+    visibility: visible;
+  }
+}
+
+/* Consigne adaptée à l'appareil : survol et focus, ou toucher. */
+.hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .hint-pointer {
+    display: none;
+  }
+
+  .hint-touch {
+    display: inline;
+  }
 }
 
 /* ---------- Entrée du hero : apparition douce et décalée ---------- */

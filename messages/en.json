@@ -129,6 +129,7 @@
       "solution": "Solution",
       "architecture": "Architecture",
       "architectureHint": "Hover over the diagram, or focus it, to watch the data flow.",
+      "architectureHintTouch": "Tap the diagram to watch the data flow.",
       "role": "My role",
       "method": "Method",
       "results": "Measured results",

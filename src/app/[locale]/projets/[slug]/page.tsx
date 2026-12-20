@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ArchitectureFigure } from "@/components/ArchitectureFigure";
 import { CountUp } from "@/components/CountUp";
 import { PipelineDiagram } from "@/components/PipelineDiagram";
 import { getProject, getProjects, localize } from "@/content/projects";
@@ -205,10 +206,8 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
 
         {detail.pipeline ? (
           <aside aria-labelledby="architecture" className="lg:self-start">
-            <figure
-              tabIndex={0}
-              data-trigger="hover"
-              aria-label={t("architectureLabel")}
+            <ArchitectureFigure
+              label={t("architectureLabel")}
               className="pipeline rounded-2xl border border-line bg-surface p-5"
             >
               <figcaption className="mb-5">
@@ -216,7 +215,8 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
                   {t("sections.architecture")}
                 </h2>
                 <p className="mt-1 text-sm text-ink-muted motion-reduce:hidden">
-                  {t("sections.architectureHint")}
+                  <span className="hint-pointer">{t("sections.architectureHint")}</span>
+                  <span className="hint-touch">{t("sections.architectureHintTouch")}</span>
                 </p>
               </figcaption>
               <PipelineDiagram
@@ -227,7 +227,7 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
                   flow: s.flow ? l(s.flow) : undefined,
                 }))}
               />
-            </figure>
+            </ArchitectureFigure>
           </aside>
         ) : null}
       </div>

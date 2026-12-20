@@ -4,7 +4,9 @@ import { useRef } from "react";
 import { useServerInsertedHTML } from "next/navigation";
 
 // Pose le thème avant le premier affichage : pas de flash clair/sombre.
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})()`;
+// Clair par défaut pour tout le monde, quel que soit le réglage du système ;
+// le sombre ne s'applique que s'il a été choisi avec le bouton (mémorisé).
+const themeScript = `(function(){try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})()`;
 
 /**
  * Le script n'est inséré que dans le HTML servi, une seule fois :
