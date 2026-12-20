@@ -125,8 +125,8 @@ export const cv = {
     {
       name: { fr: "Covoiturage JOJ Dakar 2026", en: "JOJ Dakar 2026 carpooling" },
       text: {
-        fr: "application web de covoiturage vers les sites des Jeux (Dakar, Diamniadio, Saly) : départs, réservation et retrait par code. Développée avec Claude Code (spec-driven development, TDD) sur le monorepo du bootcamp (NestJS, React, Zod, Drizzle, PostgreSQL).",
-        en: "carpooling web application to the Games venues (Dakar, Diamniadio, Saly): departures, booking and retrieval by code. Built with Claude Code (spec-driven development, TDD) on the bootcamp monorepo (NestJS, React, Zod, Drizzle, PostgreSQL).",
+        fr: "application web de covoiturage vers les sites des Jeux (Dakar, Diamniadio, Saly) : départs, réservation et retrait par code. Réalisée en spec-driven development et TDD sur le monorepo du bootcamp (NestJS, React, Zod, Drizzle, PostgreSQL).",
+        en: "carpooling web application to the Games venues (Dakar, Diamniadio, Saly): departures, booking and retrieval by code. Built with spec-driven development and TDD on the bootcamp monorepo (NestJS, React, Zod, Drizzle, PostgreSQL).",
       },
       link: { label: "github.com/iamsouane/formation-joj", href: "https://github.com/iamsouane/formation-joj" },
     },
