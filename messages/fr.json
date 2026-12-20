@@ -128,8 +128,6 @@
       "problem": "Problème",
       "solution": "Solution",
       "architecture": "Architecture",
-      "architectureHint": "Survolez le schéma, ou placez-y le focus, pour voir circuler les données.",
-      "architectureHintTouch": "Touchez le schéma pour voir circuler les données.",
       "role": "Mon rôle",
       "method": "Méthode",
       "results": "Résultats mesurés",

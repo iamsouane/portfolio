@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArchitectureFigure } from "@/components/ArchitectureFigure";
 import { CountUp } from "@/components/CountUp";
+import { PipelineControl } from "@/components/PipelineControl";
 import { PipelineDiagram } from "@/components/PipelineDiagram";
 import { getProject, getProjects, localize } from "@/content/projects";
 import { Link } from "@/i18n/navigation";
@@ -59,6 +59,7 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
   if (!project?.detail) notFound();
 
   const t = await getTranslations("projects");
+  const tp = await getTranslations("pipeline");
   const l = <T,>(value: { fr: T; en: T }) => localize(value, locale);
   const { detail } = project;
   const meta = [project.period, project.context, project.team].filter((m) => m !== undefined);
@@ -206,18 +207,15 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
 
         {detail.pipeline ? (
           <aside aria-labelledby="architecture" className="lg:self-start">
-            <ArchitectureFigure
-              label={t("architectureLabel")}
+            <figure
+              aria-label={t("architectureLabel")}
               className="pipeline rounded-2xl border border-line bg-surface p-5"
             >
-              <figcaption className="mb-5">
+              <figcaption className="mb-5 flex items-start justify-between gap-4">
                 <h2 id="architecture" className="font-display text-lg font-semibold">
                   {t("sections.architecture")}
                 </h2>
-                <p className="mt-1 text-sm text-ink-muted motion-reduce:hidden">
-                  <span className="hint-pointer">{t("sections.architectureHint")}</span>
-                  <span className="hint-touch">{t("sections.architectureHintTouch")}</span>
-                </p>
+                <PipelineControl pauseLabel={tp("pause")} playLabel={tp("play")} />
               </figcaption>
               <PipelineDiagram
                 stages={detail.pipeline.map((s) => ({
@@ -227,7 +225,7 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
                   flow: s.flow ? l(s.flow) : undefined,
                 }))}
               />
-            </ArchitectureFigure>
+            </figure>
           </aside>
         ) : null}
       </div>
