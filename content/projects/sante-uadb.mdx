@@ -1,0 +1,135 @@
+---
+order: 2
+category: distributed
+status: done
+title: { fr: "sante-uadb", en: "sante-uadb" }
+summary:
+  fr: "Des microservices Spring Boot derrière une passerelle, avec un registre Eureka, un service de supervision, Prometheus et Grafana. Nous avons provoqué des pannes et chronométré le temps que met le trafic à éviter une instance malade."
+  en: "Spring Boot microservices behind a gateway, with a Eureka registry, a monitoring service, Prometheus and Grafana. We triggered failures and timed how long traffic takes to steer away from an unhealthy instance."
+period:
+  fr: "Novembre 2026"
+  en: "November 2026"
+context:
+  fr: "Projet du module Développement Web Avancé (sujet A : supervision et endpoint /health), Université Alioune Diop de Bambey, 2026-2027"
+  en: "Project for the Advanced Web Development module (topic A: monitoring and the /health endpoint), Université Alioune Diop de Bambey, 2026-2027"
+team: { fr: "En binôme avec Moussa NIANG", en: "Built as a pair with Moussa NIANG" }
+stack: ["Java 21", "Spring Boot 4.0.10", "Spring Cloud 2025.1.5", "Eureka", "Spring Cloud Gateway", "Actuator", "PostgreSQL 17", "React 19", "Prometheus", "Grafana", "Docker Compose", "k6", "GitHub Actions"]
+links:
+  github: "https://github.com/iamsouane/sante-uadb"
+detail:
+  problem:
+    fr:
+      - "Un microservice peut être lancé sans être en état de servir : le processus tourne, mais sa base est coupée ou une dépendance manque. Avec plusieurs instances par service, une panne est souvent partielle, et le trafic continue d'arriver sur l'instance malade tant que personne ne l'a signalée."
+      - "Le projet répond à trois questions : comment un service dit-il qu'il va bien, qui l'apprend, et en combien de temps le trafic s'adapte-t-il ? L'objectif n'était pas seulement de brancher les outils, mais de mesurer les délais de détection et de comprendre ce qui les détermine."
+    en:
+      - "A microservice can be running without being fit to serve: the process is up, but its database is down or a dependency is missing. With several instances per service, failures are often partial, and traffic keeps reaching the unhealthy instance until someone reports it."
+      - "The project answers three questions: how does a service say it is healthy, who finds out, and how long does traffic take to adapt? The goal was not just to wire the tools together, but to measure detection delays and understand what drives them."
+  solution:
+    fr:
+      - "Une boutique minimale sert de terrain d'essai : un catalogue en deux instances et un service de commandes, derrière une passerelle, avec un registre Eureka et une base PostgreSQL par service. Tout démarre avec Docker Compose. Chaque service expose /actuator/health avec des indicateurs écrits pour le projet, dont un statut DEGRADE : une rupture de stock dégrade le service sans lui couper le trafic."
+      - "Un service de supervision lit le registre Eureka toutes les 5 s et sonde en parallèle l'endpoint de santé de chaque instance. Il compare les deux sources et signale les écarts, par exemple une instance qu'Eureka croit UP alors qu'elle ne répond plus. Un tableau de bord React affiche l'état, Prometheus découvre ses cibles dans Eureka et porte cinq règles d'alerte, Grafana garde l'historique."
+      - "Un script provoque ensuite quatre pannes (statut DOWN injecté, arrêt propre, kill -9, base arrêtée) sous un trafic d'environ 10 requêtes par seconde, avec les réglages d'usine d'Eureka puis avec ceux du projet, et relève les délais. Un test de charge k6 mesure le coût des sondes. La CI GitHub Actions exécute les tests Java sous Linux, Windows et macOS, puis démarre la pile complète."
+    en:
+      - "A minimal shop serves as the test bed: a catalogue running as two instances and an order service, behind a gateway, with a Eureka registry and one PostgreSQL database per service. Everything starts with Docker Compose. Each service exposes /actuator/health with indicators written for the project, including a DEGRADE status: an out-of-stock product degrades the service without cutting its traffic."
+      - "A monitoring service reads the Eureka registry every 5 s and probes each instance's health endpoint in parallel. It compares the two sources and flags mismatches, such as an instance Eureka still believes is UP although it no longer answers. A React dashboard shows the state, Prometheus discovers its targets through Eureka and carries five alert rules, and Grafana keeps the history."
+      - "A script then triggers four failures (injected DOWN status, graceful stop, kill -9, database stopped) under roughly 10 requests per second, first with Eureka's factory settings and then with the project's, and records the delays. A k6 load test measures what probing costs. The GitHub Actions CI runs the Java tests on Linux, Windows and macOS, then boots the full stack."
+  pipeline:
+    - kind: { fr: "Santé", en: "Health" }
+      name: { fr: "/actuator/health", en: "/actuator/health" }
+      note: { fr: "chaque instance agrège ses indicateurs (base, stock, espace disque) et répond 200 ou 503", en: "each instance aggregates its indicators (database, stock, disk space) and answers 200 or 503" }
+    - kind: { fr: "Déclaration", en: "Reporting" }
+      name: { fr: "Client Eureka", en: "Eureka client" }
+      note: { fr: "pousse le statut vers le registre toutes les 5 s (30 s d'usine)", en: "pushes the status to the registry every 5 s (factory: 30 s)" }
+    - kind: { fr: "Registre", en: "Registry" }
+      name: { fr: "Serveur Eureka", en: "Eureka server" }
+      note: { fr: "cache de réponse de 3 s (30 s d'usine) ; seules les instances UP reçoivent du trafic", en: "3 s response cache (factory: 30 s); only UP instances receive traffic" }
+      flow: { fr: "DOWN vu en 4,6 s", en: "DOWN seen in 4.6 s" }
+    - kind: { fr: "Passerelle", en: "Gateway" }
+      name: { fr: "api-gateway", en: "api-gateway" }
+      note: { fr: "copie locale du registre, rafraîchie toutes les 5 s (30 s d'usine)", en: "local copy of the registry, refreshed every 5 s (factory: 30 s)" }
+    - kind: { fr: "Répartition", en: "Load balancing" }
+      name: { fr: "Cache du répartiteur", en: "Load balancer cache" }
+      note: { fr: "dernier étage avant l'arrêt du trafic : 5 s (35 s d'usine)", en: "last stage before traffic stops: 5 s (factory: 35 s)" }
+      flow: { fr: "dernière requête servie à 8,0 s", en: "last request served at 8.0 s" }
+    - kind: { fr: "Supervision", en: "Monitoring" }
+      name: { fr: "supervision-service", en: "supervision-service" }
+      note: { fr: "sonde chaque instance toutes les 5 s et compare la réponse au registre Eureka", en: "probes every instance every 5 s and compares the answer with the Eureka registry" }
+      flow: { fr: "DOWN vu en 2,3 s", en: "DOWN seen in 2.3 s" }
+    - kind: { fr: "Alertes et historique", en: "Alerts and history" }
+      name: { fr: "Prometheus et Grafana", en: "Prometheus and Grafana" }
+      note: { fr: "cibles découvertes dans Eureka, cinq règles d'alerte, tableau de bord React à côté", en: "targets discovered through Eureka, five alert rules, alongside the React dashboard" }
+  role:
+    fr:
+      - "Projet en binôme avec Moussa NIANG. J'ai conçu et développé l'ensemble du code : les services Spring, Eureka, la Gateway, le service de supervision, la sécurité, le tableau de bord React, Docker et Compose, Prometheus et Grafana, ainsi que les tests de charge k6. Moussa a assuré les tests sous Windows."
+    en:
+      - "A two-person project with Moussa NIANG. I designed and wrote all of the code: the Spring services, Eureka, the Gateway, the monitoring service, security, the React dashboard, Docker and Compose, Prometheus and Grafana, and the k6 load tests. Moussa ran the tests on Windows."
+  results:
+    - value: { fr: "7,7 s", en: "7.7 s" }
+      label: { fr: "pour qu'Eureka passe à DOWN après l'arrêt de la base, contrôle de santé activé (33,9 s avec les réglages d'usine ; sans ce contrôle, Eureka annonce toujours UP)", en: "for Eureka to switch to DOWN after the database stops, with the health check enabled (33.9 s with factory settings; without the check, Eureka keeps reporting UP)" }
+      source: "docs/rapport.md, docs/mesures/rapide.json, docs/mesures/defaut.json, docs/mesures/sans-sante.json"
+    - value: { fr: "49 %", en: "49%" }
+      label: { fr: "des requêtes en échec après un kill -9 avec les réglages d'usine (1 765 sur 3 598) : l'instance n'a jamais été expulsée en 412 s d'observation", en: "of requests failed after a kill -9 with factory settings (1,765 of 3,598): the instance was never evicted during 412 s of observation" }
+      source: "docs/rapport.md, docs/mesures/defaut.json"
+    - value: { fr: "36 s", en: "36 s" }
+      label: { fr: "avant la dernière erreur client après un kill -9 avec les réglages du projet (58 requêtes en échec sur 207)", en: "until the last client error after a kill -9 with the project's settings (58 of 207 requests failed)" }
+      source: "docs/rapport.md, docs/mesures/rapide.json"
+    - value: { fr: "31,9 s", en: "31.9 s" }
+      label: { fr: "avant l'expulsion d'une instance tuée, pour un bail configuré à 15 s : Eureka compte la durée deux fois", en: "before a killed instance is evicted, for a lease configured at 15 s: Eureka counts the duration twice" }
+      source: "docs/rapport.md, docs/mesures/rapide.json"
+    - value: { fr: "9 à 10 s", en: "9 to 10 s" }
+      label: { fr: "pour que la sonde directe voie l'instance tuée, quels que soient les réglages d'Eureka (10,0 s et 9,1 s)", en: "for the direct probe to see the killed instance, whatever the Eureka settings (10.0 s and 9.1 s)" }
+      source: "docs/rapport.md, docs/mesures/rapide.json, docs/mesures/defaut.json"
+    - value: { fr: "94 063", en: "94,063" }
+      label: { fr: "requêtes au test de charge k6, aucune en erreur ; p95 de 4,76 ms sur /actuator/health complet", en: "requests in the k6 load test, none failed; p95 of 4.76 ms on the full /actuator/health" }
+      source: "docs/rapport.md, docs/mesures/k6.txt"
+  figures:
+    - src: "/projects/sante-uadb/tableau-de-bord-up.webp"
+      width: 1600
+      height: 1085
+      alt:
+        fr: "Tableau de bord de supervision, état global UP : 4 services sur 4, 5 instances sur 5, 0 écart entre Eureka et Actuator. Pour chaque instance : état Eureka et Actuator, composants vérifiés, temps de sonde et menu de panne simulée."
+        en: "Monitoring dashboard, overall status UP: 4 of 4 services, 5 of 5 instances, 0 mismatch between Eureka and Actuator. For each instance: Eureka and Actuator status, checked components, probe time and a simulated-failure menu."
+      labels:
+        en: "Interface in French: État global (overall status), Services rendus (services up), Instances disponibles (instances available), Écarts Eureka / Actuator (Eureka/Actuator mismatches), Sonde (probe), Depuis (since), Panne simulée (simulated failure)."
+      caption:
+        fr: "Le tableau de bord React quand tout est sain. Chaque instance montre son état vu par Eureka et par Actuator, le temps de sonde, et un menu pour simuler une panne."
+        en: "The React dashboard when everything is healthy. Each instance shows its status as seen by Eureka and by Actuator, the probe time, and a menu to simulate a failure."
+    - src: "/projects/sante-uadb/tableau-de-bord-base-arretee.webp"
+      width: 1600
+      height: 1085
+      alt:
+        fr: "Le même tableau de bord, état global DOWN : 2 services sur 4, 2 instances sur 5. Les instances du catalogue affichent db : DOWN et stock : DOWN ; le service de commandes affiche catalogue : Dégradé et db : DOWN. La passerelle reste UP."
+        en: "The same dashboard, overall status DOWN: 2 of 4 services, 2 of 5 instances. Catalogue instances show db: DOWN and stock: DOWN; the order service shows catalogue: Degraded and db: DOWN. The gateway stays UP."
+      labels:
+        en: "Interface in French: Composants (components), Dégradé (degraded); see the previous figure for the other labels."
+      caption:
+        fr: "Après l'arrêt de la base PostgreSQL : le catalogue et les commandes passent à DOWN, et la colonne Composants donne la cause (db : DOWN). La passerelle, qui ne dépend pas de la base, reste UP."
+        en: "After the PostgreSQL database is stopped: the catalogue and order services go DOWN, and the Components column gives the cause (db: DOWN). The gateway, which does not depend on the database, stays UP."
+    - src: "/projects/sante-uadb/grafana.webp"
+      width: 1280
+      height: 968
+      alt:
+        fr: "Tableau de bord Grafana : instances disponibles par service, registre Eureka disponible, une alerte active, frise de disponibilité de chaque instance avec des périodes rouges d'indisponibilité, débit HTTP par service et durée moyenne de /actuator/health."
+        en: "Grafana dashboard: available instances per service, Eureka registry available, one active alert, an availability timeline per instance with red unavailable periods, HTTP throughput per service and mean /actuator/health duration."
+      labels:
+        en: "Panel titles in French: available instances per service, Eureka registry, active alerts, availability of each instance over time (DISPONIBLE = available, INDISPONIBLE = unavailable), HTTP throughput per service, mean /actuator/health duration."
+      caption:
+        fr: "Le tableau de bord Grafana, alimenté par Prometheus. La frise montre, instance par instance, les périodes d'indisponibilité (en rouge) pendant les pannes provoquées."
+        en: "The Grafana dashboard, fed by Prometheus. The timeline shows, instance by instance, the unavailable periods (in red) during the triggered failures."
+    - src: "/projects/sante-uadb/eureka.webp"
+      width: 1180
+      height: 681
+      alt:
+        fr: "Console Spring Eureka : état du système (environnement test, seuil de renouvellement 10, 55 renouvellements dans la dernière minute), avertissement indiquant que le mode d'auto-préservation est désactivé, et instance API-GATEWAY enregistrée à l'état UP."
+        en: "Spring Eureka console: system status (test environment, renewal threshold 10, 55 renewals in the last minute), a warning that self-preservation mode is off, and the API-GATEWAY instance registered as UP."
+      caption:
+        fr: "La console Eureka. Le mode d'auto-préservation est désactivé, pour qu'Eureka retire une instance qui a cessé de répondre au lieu de la garder dans le registre."
+        en: "The Eureka console. Self-preservation mode is turned off, so that Eureka removes an instance that has stopped responding instead of keeping it in the registry."
+  limits:
+    fr:
+      - "Chaque scénario a été joué une seule fois par profil, sur un seul MacBook Air qui faisait tourner toute la pile : les valeurs donnent des ordres de grandeur, pas des moyennes. L'explication de l'instance jamais expulsée par l'auto-préservation d'Eureka est une interprétation, signalée comme telle dans le rapport."
+      - "Il n'y a qu'un seul serveur Eureka, donc un point de défaillance unique. L'historique de la supervision est en mémoire et se perd au redémarrage. La réservation de stock et l'enregistrement d'une commande ne sont pas transactionnels entre services. Côté sécurité, les échanges internes sont en HTTP clair et les API métier sont ouvertes : acceptable sur un poste local, pas en production."
+    en:
+      - "Each scenario was run once per profile, on a single MacBook Air hosting the whole stack: the values are orders of magnitude, not averages. Attributing the never-evicted instance to Eureka's self-preservation mode is an interpretation, and the report says so."
+      - "There is a single Eureka server, hence a single point of failure. The monitoring history lives in memory and is lost on restart. Reserving stock and recording an order are not transactional across services. On the security side, internal traffic is plain HTTP and the business APIs are open: fine on a local machine, not in production."
+---

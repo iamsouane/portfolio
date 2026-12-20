@@ -1,0 +1,130 @@
+---
+order: 3
+category: distributed
+status: done
+title: { fr: "journaux-uadb", en: "journaux-uadb" }
+summary:
+  fr: "Une chaîne de centralisation des journaux avec Filebeat, Logstash, Elasticsearch et Kibana, branchée sur une boutique en microservices. Logstash masque les données personnelles avant l'indexation, et la chaîne est mesurée : délai, pannes, bruit, stockage."
+  en: "A log centralisation chain with Filebeat, Logstash, Elasticsearch and Kibana, plugged into a microservices shop. Logstash masks personal data before indexing, and the chain is measured: delay, failures, noise, storage."
+period:
+  fr: "Décembre 2026"
+  en: "December 2026"
+context:
+  fr: "Projet du module Développement Web Avancé (sujet B), Université Alioune Diop de Bambey, 2026-2027"
+  en: "Project for the Advanced Web Development module (topic B), Université Alioune Diop de Bambey, 2026-2027"
+team: { fr: "En binôme avec Moussa NIANG", en: "Built as a pair with Moussa NIANG" }
+stack: ["Filebeat", "Logstash", "Elasticsearch", "Kibana", "Docker Compose", "Spring Boot 4", "Java 21", "PostgreSQL", "Python", "GitHub Actions"]
+links:
+  github: "https://github.com/iamsouane/journaux-uadb"
+detail:
+  problem:
+    fr:
+      - "Dans une application en microservices, chaque instance écrit son propre journal. La boutique du projet compte sept conteneurs applicatifs : pour suivre une commande qui échoue, il faut lire les journaux de trois services et deviner quelles lignes vont ensemble. Les journaux disparaissent avec le conteneur, et rien ne prévient quand les erreurs augmentent."
+      - "La question du projet : peut-on rassembler tous ces journaux en un seul endroit, retrouver toutes les lignes d'une même requête, protéger les données personnelles qui s'y glissent, et ne perdre aucune ligne quand un maillon de la chaîne tombe ? Et surtout, peut-on le mesurer ?"
+    en:
+      - "In a microservices application, every instance writes its own log. The shop used in this project runs seven application containers: following one failed order means reading the logs of three services and guessing which lines belong together. Logs vanish with the container, and nothing warns you when errors start to climb."
+      - "The question: can all these logs be gathered in one place, with every line of a given request easy to find, personal data protected when it slips in, and no line lost when one link of the chain goes down? And above all, can this be measured?"
+  solution:
+    fr:
+      - "Les services Spring Boot écrivent leur journal en JSON au format ECS sur la sortie standard, avec un identifiant de corrélation transmis de service en service. Filebeat lit les fichiers de journal de Docker pour les seuls conteneurs étiquetés, et n'avance sa position de lecture qu'après l'accusé de réception de Logstash. Les services ignorent tout de la chaîne : si elle tombe, l'application continue sans ralentir."
+      - "Logstash traite chaque ligne en six étapes : origine, analyse (JSON pour les services Java, grok pour PostgreSQL), normalisation des niveaux, suppression des sondes de santé réussies, masquage des données personnelles, classement. Le masquage remplace les numéros de téléphone sénégalais, les adresses e-mail et les mots de passe avant que la ligne atteigne Elasticsearch. Pour l'éprouver, le service de commande écrit volontairement le téléphone du client dans son journal. Une file sur disque conserve les événements quand Elasticsearch est indisponible."
+      - "Elasticsearch range les lignes dans des data streams, conservés 7 jours par une politique de cycle de vie. Le compte de Logstash ne peut qu'ajouter des documents, celui de l'analyste ne peut que lire. Kibana fournit un tableau de bord, la recherche d'une requête par son identifiant et deux règles d'alerte. Tout démarre en une commande avec Docker Compose, et un script mesure la chaîne en la mettant en défaut."
+    en:
+      - "The Spring Boot services write their logs as ECS-formatted JSON to standard output, with a correlation identifier passed from service to service. Filebeat reads Docker's log files for labelled containers only, and moves its read position forward only once Logstash has acknowledged the batch. The services know nothing about the chain: if it goes down, the application keeps running at full speed."
+      - "Logstash handles each line in six steps: origin, parsing (JSON for the Java services, grok for PostgreSQL), level normalisation, removal of successful health probes, personal data masking, routing. Masking replaces Senegalese phone numbers, email addresses and passwords before the line reaches Elasticsearch. To put it to the test, the order service deliberately writes the customer's phone number to its log. A disk-backed queue holds events while Elasticsearch is unavailable."
+      - "Elasticsearch stores the lines in data streams, kept for 7 days by a lifecycle policy. The Logstash account can only append documents, and the analyst account can only read. Kibana provides a dashboard, a search that finds a request by its identifier, and two alert rules. Everything starts with one Docker Compose command, and a script measures the chain while trying to break it."
+  pipeline:
+    - kind: { fr: "Source", en: "Source" }
+      name: { fr: "Services Spring Boot et PostgreSQL", en: "Spring Boot services and PostgreSQL" }
+      note: { fr: "journal JSON ECS sur la sortie standard, identifiant de corrélation dans chaque ligne", en: "ECS JSON logs on standard output, correlation identifier on every line" }
+    - kind: { fr: "Tampon local", en: "Local buffer" }
+      name: { fr: "Fichiers de journal Docker", en: "Docker log files" }
+      note: { fr: "pilote json-file, rotation à 3 fichiers de 10 Mo par conteneur", en: "json-file driver, rotated at 3 files of 10 MB per container" }
+    - kind: { fr: "Collecte", en: "Collection" }
+      name: { fr: "Filebeat", en: "Filebeat" }
+      note: { fr: "découverte automatique des conteneurs étiquetés, position de lecture conservée, envoi avec accusé de réception", en: "auto-discovers labelled containers, keeps its read position, ships with acknowledgement" }
+      flow: { fr: "protocole beats, port 5044", en: "beats protocol, port 5044" }
+    - kind: { fr: "Transformation", en: "Transformation" }
+      name: { fr: "Logstash", en: "Logstash" }
+      note: { fr: "analyse, normalisation, filtre des sondes de santé, masquage des téléphones, e-mails et mots de passe ; file sur disque", en: "parsing, normalisation, health-probe filter, masking of phone numbers, emails and passwords; disk-backed queue" }
+      flow: { fr: "compte en écriture seule", en: "write-only account" }
+    - kind: { fr: "Stockage et recherche", en: "Storage and search" }
+      name: { fr: "Elasticsearch 9.5.7", en: "Elasticsearch 9.5.7" }
+      note: { fr: "data streams en mode LogsDB, conservation de 7 jours, un seul nœud", en: "data streams in LogsDB mode, 7-day retention, single node" }
+      flow: { fr: "médiane de 362 ms de bout en bout", en: "362 ms median end to end" }
+    - kind: { fr: "Exploration et alertes", en: "Exploration and alerts" }
+      name: { fr: "Kibana", en: "Kibana" }
+      note: { fr: "tableau de bord, recherche par identifiant de requête, 2 règles d'alerte évaluées toutes les 30 s", en: "dashboard, search by request identifier, 2 alert rules evaluated every 30 s" }
+  role:
+    fr:
+      - "Projet en binôme avec Moussa NIANG ; j'en ai réalisé l'ensemble : la journalisation des services, la chaîne ELK (Filebeat, Logstash, Elasticsearch), le masquage des données sensibles dans Logstash, Kibana et les mesures."
+    en:
+      - "A two-person project with Moussa NIANG; I built all of it: service logging, the ELK chain (Filebeat, Logstash, Elasticsearch), masking of sensitive data in Logstash, Kibana and the measurements."
+  results:
+    - value: { fr: "0", en: "0" }
+      label: { fr: "ligne perdue quand Logstash, puis Elasticsearch, est arrêté 60 s sous trafic : 951 lignes retrouvées sur 951, puis 944 sur 944", en: "lines lost when Logstash, then Elasticsearch, is stopped for 60 s under traffic: 951 of 951 lines found, then 944 of 944" }
+      source: "docs/mesures/panne-logstash.json, docs/mesures/panne-elasticsearch.json"
+    - value: { fr: "362 ms", en: "362 ms" }
+      label: { fr: "de délai médian entre l'écriture d'une ligne et son indexation (99e centile : 3,3 s), contre 2,1 s et 8,0 s avant le réglage de Filebeat", en: "median delay between a line being written and indexed (99th percentile: 3.3 s), down from 2.1 s and 8.0 s before tuning Filebeat" }
+      source: "docs/mesures/latence.json, docs/mesures/latence-filebeat-defaut.json"
+    - value: { fr: "3", en: "3" }
+      label: { fr: "documents pour une erreur avec sa trace de pile quand le journal est écrit en JSON, contre 149 en texte", en: "documents for one error with its stack trace when logs are written as JSON, against 149 as plain text" }
+      source: "docs/mesures/multiligne.json"
+    - value: { fr: "70 %", en: "70%" }
+      label: { fr: "des lignes au repos sont des sondes de santé réussies ; le filtre de Logstash ramène le volume de 163 à 48 lignes par minute", en: "of lines at rest are successful health probes; the Logstash filter cuts the volume from 163 to 48 lines per minute" }
+      source: "docs/mesures/bruit.json"
+    - value: { fr: "38,5 %", en: "38.5%" }
+      label: { fr: "de place en moins avec le mode LogsDB : 110 octets par ligne au lieu de 179, sur 28 022 lignes", en: "less disk space with LogsDB mode: 110 bytes per line instead of 179, over 28,022 lines" }
+      source: "docs/mesures/stockage.json"
+    - value: { fr: "2 256 Mo", en: "2,256 MB" }
+      label: { fr: "de mémoire pour la chaîne des journaux pendant l'essai de latence, contre 1 315 Mo pour l'application qu'elle observe", en: "of memory for the log chain during the latency test, against 1,315 MB for the application it observes" }
+      source: "docs/mesures/latence.json"
+  figures:
+    - src: "/projects/journaux-uadb/latence-filebeat.webp"
+      width: 1760
+      height: 1040
+      alt:
+        fr: "Graphique en barres du délai entre l'écriture d'une ligne et son indexation, sur 120 s de trafic à 20 requêtes par seconde. Réglages d'usine de Filebeat contre réglages du projet : médiane 2,1 s contre 362 ms, 90e centile 3,5 s contre 1,3 s, 95e centile 4,4 s contre 1,9 s, 99e centile 8,0 s contre 3,3 s."
+        en: "Bar chart of the delay between a line being written and indexed, over 120 s of traffic at 20 requests per second. Filebeat factory settings versus project settings: median 2.1 s versus 362 ms, 90th percentile 3.5 s versus 1.3 s, 95th percentile 4.4 s versus 1.9 s, 99th percentile 8.0 s versus 3.3 s."
+      labels:
+        en: "Chart in French: grey bars are Filebeat's factory settings (2 s to 10 s wait), green bars the project settings (100 ms to 1 s wait, 200 ms buffer); médiane = median, centile = percentile."
+      caption:
+        fr: "Le réglage de Filebeat divise le délai médian d'indexation par près de six. Graphique tracé par scripts/graphique_latence.py à partir des deux fichiers de mesure, sans autre valeur."
+        en: "Tuning Filebeat cuts the median indexing delay by almost six. Chart drawn by scripts/graphique_latence.py from the two measurement files, with no other values."
+    - src: "/projects/journaux-uadb/kibana-tableau-de-bord.webp"
+      width: 1600
+      height: 1392
+      alt:
+        fr: "Tableau de bord Kibana Journaux de la boutique : 9 409 lignes, 19 erreurs, 565 avertissements et 18 réponses 5xx sur 15 minutes ; lignes par niveau, répartition par service, réponses HTTP par code, délai d'indexation en médiane et centiles, exceptions, événements métier et lignes par conteneur."
+        en: "Kibana dashboard for the shop logs: 9,409 lines, 19 errors, 565 warnings and 18 5xx responses over 15 minutes; lines by level, split by service, HTTP responses by code, indexing delay as median and percentiles, exceptions, business events and lines per container."
+      labels:
+        en: "Interface in French: Lignes (lines), Erreurs (errors), Avertissements (warnings), Lignes par niveau (lines by level), Répartition par service (split by service), Latence de la chaîne : écriture → indexation (pipeline delay: write → index), Événements métier (business events), Lignes par conteneur (lines per container)."
+      caption:
+        fr: "Le tableau de bord Kibana : volume, erreurs et réponses 5xx, répartition par service, délai entre l'écriture d'une ligne et son indexation (médiane, 95e et 99e centiles) et événements métier."
+        en: "The Kibana dashboard: volume, errors and 5xx responses, split by service, delay between a line being written and indexed (median, 95th and 99th percentiles) and business events."
+    - src: "/projects/journaux-uadb/kibana-donnees-masquees.webp"
+      width: 1600
+      height: 852
+      alt:
+        fr: "Kibana Discover filtré sur tags : donnees_masquees, 252 documents. Les messages du service de commandes se terminent par « pour le client [téléphone masqué] »."
+        en: "Kibana Discover filtered on tags: donnees_masquees, 252 documents. Order service messages end with “for customer [téléphone masqué]” (phone masked)."
+      caption:
+        fr: "Les lignes où Logstash a masqué une donnée personnelle : le numéro du client est remplacé par [téléphone masqué] avant l'indexation, et la ligne reçoit l'étiquette donnees_masquees."
+        en: "Lines where Logstash masked personal data: the customer's number is replaced with [téléphone masqué] (phone masked) before indexing, and the line gets the donnees_masquees tag."
+    - src: "/projects/journaux-uadb/kibana-parcours-requete.webp"
+      width: 1600
+      height: 737
+      alt:
+        fr: "Kibana Discover filtré sur correlation.id demo-parcours-0001 : 5 lignes, issues du catalogue, du service de commandes et de la passerelle, pour la même commande."
+        en: "Kibana Discover filtered on correlation.id demo-parcours-0001: 5 lines, from the catalogue, the order service and the gateway, for the same order."
+      caption:
+        fr: "Le parcours d'une requête : en filtrant sur son identifiant de corrélation, on retrouve les 5 lignes écrites par la passerelle, le service de commandes et le catalogue pour une même commande."
+        en: "Following one request: filtering on its correlation ID brings back the 5 lines written by the gateway, the order service and the catalogue for a single order."
+  limits:
+    fr:
+      - "Chaque mesure n'a été faite qu'une fois, sur une seule machine (un MacBook Air de 8 Go) : les chiffres donnent des ordres de grandeur. L'absence de perte a une durée : elle tient tant que les fichiers de Docker, bornés à 30 Mo par conteneur, n'ont pas été effacés par la rotation. Le masquage ne reconnaît que les formats prévus ; un numéro étranger ou un nom de client passent."
+      - "La chaîne repose sur un seul nœud Elasticsearch, sans réplique ni sauvegarde. Il n'y a pas de TLS entre les composants, et Filebeat tourne en root avec la socket Docker en lecture. La comparaison avec OpenSearch est restée sur le papier, faute d'espace disque pour l'installer à côté."
+    en:
+      - "Each measurement was run once, on a single machine (an 8 GB MacBook Air): the figures are orders of magnitude. The no-loss result has a time limit: it holds as long as Docker's log files, capped at 30 MB per container, have not been rotated away. Masking only recognises the expected formats; a foreign phone number or a customer's name gets through."
+      - "The chain relies on a single Elasticsearch node, with no replica and no backup. There is no TLS between components, and Filebeat runs as root with read access to the Docker socket. The comparison with OpenSearch stayed on paper, for lack of disk space to install it alongside."
+---

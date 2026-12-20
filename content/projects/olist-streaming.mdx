@@ -1,0 +1,124 @@
+---
+order: 1
+featured: true
+category: data
+status: done
+title:
+  fr: "Olist streaming"
+  en: "Olist streaming"
+summary:
+  fr: "Une chaîne de données complète sur les commandes Olist : Kafka, Spark Structured Streaming, Parquet sur S3, puis un modèle de prédiction des retards de livraison réentraîné sur Amazon EMR."
+  en: "An end-to-end data pipeline on Olist orders: Kafka, Spark Structured Streaming, Parquet on S3, then a late-delivery prediction model retrained on Amazon EMR."
+period:
+  fr: "Décembre 2026"
+  en: "December 2026"
+context:
+  fr: "Projet de fin de module Big Data, Master 2 SI, Université Alioune Diop de Bambey"
+  en: "Final project of the Big Data module, Master's in Information Systems (year 2), Université Alioune Diop de Bambey"
+team:
+  fr: "En binôme avec Moussa NIANG"
+  en: "Built as a pair with Moussa NIANG"
+stack: ["Python", "Kafka (KRaft)", "Spark Structured Streaming", "Spark ML", "XGBoost", "Docker", "Parquet", "Amazon S3", "Amazon EMR"]
+links:
+  github: "https://github.com/iamsouane/olist-streaming"
+detail:
+  problem:
+    fr:
+      - "Olist est une place de marché brésilienne. Son jeu de données public contient 99 441 commandes passées entre 2016 et 2018. Parmi les commandes livrées, 6,77 % arrivent après la date promise."
+      - "La question du projet : peut-on signaler le risque de retard dès la validation de la commande, avec une chaîne qui reçoit les commandes en flux, contrôle leur qualité, et dont l'entraînement se rejoue à l'identique dans le cloud ?"
+    en:
+      - "Olist is a Brazilian marketplace. Its public dataset holds 99,441 orders placed between 2016 and 2018. Among delivered orders, 6.77% arrive after the promised date."
+      - "The question: can we flag the risk of a late delivery as soon as an order is approved, with a pipeline that ingests orders as a stream, checks their quality, and whose training can be replayed identically in the cloud?"
+  solution:
+    fr:
+      - "Un simulateur Python rejoue l'historique dans un topic Kafka à 4 partitions, en y glissant 1 % d'anomalies. Spark Structured Streaming lit le topic avec un schéma explicite, écarte les messages invalides vers une quarantaine, supprime les doublons et écrit du Parquet. Un arrêt puis une reprise sur le même checkpoint ne perd ni ne duplique aucun événement."
+      - "La table d'apprentissage est construite sans fuite : seules les informations connues à la validation de la commande servent de variables. Le découpage est chronologique, avec une purge et un mois d'embargo entre l'entraînement et la validation."
+      - "Quatorze configurations sont comparées sur le cluster Docker : régression logistique, Random Forest et XGBoost distribué. Le modèle retenu est ensuite réentraîné par une application PySpark autonome sur un cluster EMR éphémère, qui lit et écrit tout dans S3 puis s'éteint seul."
+    en:
+      - "A Python simulator replays the order history into a 4-partition Kafka topic, injecting 1% anomalies. Spark Structured Streaming reads the topic with an explicit schema, routes invalid messages to a quarantine, removes duplicates and writes Parquet. Stopping and resuming from the same checkpoint neither loses nor duplicates an event."
+      - "The training table is built without leakage: only what is known when the order is approved is used as a feature. The split is chronological, with a purge and a one-month embargo between training and validation."
+      - "Fourteen configurations are compared on the Docker cluster: logistic regression, Random Forest and distributed XGBoost. The selected model is then retrained by a standalone PySpark application on an ephemeral EMR cluster, which reads and writes everything in S3 and shuts itself down."
+  pipeline:
+    - kind: { fr: "Source", en: "Source" }
+      name: { fr: "Simulateur Python", en: "Python simulator" }
+      note: { fr: "rejeu de l'historique, 500 messages par seconde", en: "replays the order history at 500 messages per second" }
+    - kind: { fr: "Ingestion", en: "Ingestion" }
+      name: { fr: "Kafka 4.3.2 (KRaft)", en: "Kafka 4.3.2 (KRaft)" }
+      note: { fr: "topic olist.orders, 4 partitions, clé order_id", en: "topic olist.orders, 4 partitions, keyed by order_id" }
+      flow: { fr: "197 664 événements", en: "197,664 events" }
+    - kind: { fr: "Transformation", en: "Transformation" }
+      name: { fr: "Spark Structured Streaming", en: "Spark Structured Streaming" }
+      note: { fr: "schéma explicite, contrôles qualité, dédoublonnage ; 1 449 messages en quarantaine, 478 doublons supprimés", en: "explicit schema, quality checks, deduplication; 1,449 messages quarantined, 478 duplicates removed" }
+      flow: { fr: "dont 1 % d'anomalies simulées", en: "1% simulated anomalies" }
+    - kind: { fr: "Lac de données", en: "Data lake" }
+      name: { fr: "Parquet", en: "Parquet" }
+      note: { fr: "événements partitionnés par type, quarantaine à part", en: "events partitioned by type, quarantine kept apart" }
+      flow: { fr: "195 737 valides", en: "195,737 valid" }
+    - kind: { fr: "Préparation et modèles", en: "Preparation and models" }
+      name: { fr: "Spark ML sur le cluster Docker", en: "Spark ML on the Docker cluster" }
+      note: { fr: "1 master, 2 workers ; 14 configurations comparées", en: "1 master, 2 workers; 14 configurations compared" }
+    - kind: { fr: "Stockage cloud", en: "Cloud storage" }
+      name: { fr: "Amazon S3", en: "Amazon S3" }
+      note: { fr: "données préparées, application et résultats par run_id", en: "prepared data, application and results per run_id" }
+      flow: { fr: "56 559 lignes d'entraînement", en: "56,559 training rows" }
+    - kind: { fr: "Réentraînement", en: "Retraining" }
+      name: { fr: "Amazon EMR 7.14", en: "Amazon EMR 7.14" }
+      note: { fr: "1 nœud primaire et 2 nœuds core, cluster éphémère", en: "1 primary and 2 core nodes, ephemeral cluster" }
+      flow: { fr: "step en 1 min 41 s", en: "step in 1 min 41 s" }
+  role:
+    fr:
+      - "Projet réalisé en binôme avec Moussa NIANG. J'ai conçu et développé le pipeline de bout en bout : le simulateur, le topic Kafka, le traitement Spark Structured Streaming, le lac Parquet, puis l'application PySpark et son exécution sur S3 et EMR. J'ai aussi écrit la préparation des données et l'entraînement des modèles."
+      - "Nous avons préparé et présenté la soutenance à deux, chacun devant pouvoir expliquer l'architecture et les choix de modélisation."
+    en:
+      - "A project carried out as a pair with Moussa NIANG. I designed and built the pipeline end to end: the simulator, the Kafka topic, the Spark Structured Streaming job, the Parquet lake, then the PySpark application and its run on S3 and EMR. I also wrote the data preparation and the model training."
+      - "We prepared and gave the defence together, each of us able to explain the architecture and the modelling choices."
+  results:
+    - value: { fr: "197 664", en: "197,664" }
+      label: { fr: "événements publiés dans Kafka, soit 2 ans d'historique rejoués en 6 min 35 s", en: "events published to Kafka: 2 years of history replayed in 6 min 35 s" }
+      source: "README.md, docs/journal.md"
+    - value: { fr: "195 737", en: "195,737" }
+      label: { fr: "événements valides en sortie du streaming ; 1 449 en quarantaine et 478 doublons supprimés", en: "valid events out of the stream; 1,449 quarantined and 478 duplicates removed" }
+      source: "README.md"
+    - value: { fr: "0,750", en: "0.750" }
+      label: { fr: "ROC-AUC en validation pour la régression logistique retenue (PR-AUC 0,151, seuil 0,57)", en: "validation ROC-AUC for the selected logistic regression (PR-AUC 0.151, threshold 0.57)" }
+      source: "docs/rapport.md"
+    - value: { fr: "0,624", en: "0.624" }
+      label: { fr: "ROC-AUC au test, évalué une seule fois (PR-AUC 0,063 ; aléatoire : 0,036)", en: "test ROC-AUC, evaluated once (PR-AUC 0.063; random: 0.036)" }
+      source: "docs/rapport.md"
+    - value: { fr: "1 min 41 s", en: "1 min 41 s" }
+      label: { fr: "pour le step EMR ; cluster éteint seul après 8 min 22 s, pour environ 0,10 $", en: "for the EMR step; cluster shut itself down after 8 min 22 s, for about $0.10" }
+      source: "README.md"
+    - value: { fr: "14", en: "14" }
+      label: { fr: "configurations comparées : 6 régressions logistiques, 4 Random Forest, 4 XGBoost distribués", en: "configurations compared: 6 logistic regressions, 4 Random Forests, 4 distributed XGBoost" }
+      source: "docs/rapport.md"
+  figures:
+    - src: "/projects/olist-streaming/courbes-validation.webp"
+      width: 1430
+      height: 495
+      alt:
+        fr: "Deux graphiques sur la validation. À gauche, les courbes precision-recall : la régression logistique (PR-AUC 0,151) passe au-dessus de XGBoost (0,130) et de Random Forest (0,112). À droite, le score F2 selon le seuil : la régression logistique culmine près de 0,35 vers un seuil de 0,57."
+        en: "Two validation charts. Left, precision-recall curves: logistic regression (PR-AUC 0.151) sits above XGBoost (0.130) and Random Forest (0.112). Right, F2 score by threshold: logistic regression peaks near 0.35 around a threshold of 0.57."
+      labels:
+        en: "Chart labels are in French. Left: precision-recall curve on validation, the dashed line (aléatoire) being a random classifier. Right: F2 score by decision threshold (seuil)."
+      caption:
+        fr: "Choix du modèle sur la validation : la régression logistique a la meilleure PR-AUC, et son seuil est fixé là où F2 est maximal."
+        en: "Model selection on validation: logistic regression has the best PR-AUC, and its threshold is set where F2 peaks."
+    - src: "/projects/olist-streaming/derive-temporelle.webp"
+      width: 1540
+      height: 495
+      alt:
+        fr: "Deux graphiques par mois, de janvier 2017 à août 2018. À gauche, le taux réel de retard et la probabilité moyenne prédite, qui remonte à l'été 2018 alors que les retards restent bas. À droite, le délai promis médian chute de 27 jours en juin 2018 à 13,5 jours en août, pendant que le délai réel baisse lentement."
+        en: "Two monthly charts from January 2017 to August 2018. Left, the actual late rate and the mean predicted probability, which climbs in summer 2018 while late deliveries stay low. Right, the median promised delay drops from 27 days in June 2018 to 13.5 days in August, while the actual delay slowly decreases."
+      labels:
+        en: "Chart labels are in French. Left: actual late rate per month (bars: blue for training, orange for validation, green for test) and mean predicted probability (line, right axis). Right: median promised delay (délai promis) against median actual delay (délai réel), in days."
+      caption:
+        fr: "Dérive temporelle : à l'été 2018, Olist raccourcit ses promesses de livraison. Le modèle, qui a appris qu'une promesse courte annonce un retard, multiplie alors les alertes."
+        en: "Temporal drift: in summer 2018, Olist shortens its delivery promises. The model, which learned that a short promise signals a late delivery, then raises too many alerts."
+  limits:
+    fr:
+      - "La performance chute entre la validation et le test (ROC-AUC 0,750 puis 0,624). L'analyse de dérive l'explique : les promesses de livraison raccourcissent et les livraisons accélèrent à l'été 2018. En production, il faudrait réentraîner sur une fenêtre glissante et surveiller la dérive."
+      - "Le flux est un rejeu accéléré de l'historique, avec un seul broker Kafka et un cluster local sur une machine de 8 Go. La réplication Kafka et la tolérance à la panne d'un broker ne sont pas démontrées."
+    en:
+      - "Performance drops between validation and test (ROC-AUC 0.750, then 0.624). The drift analysis explains it: delivery promises get shorter and deliveries faster in summer 2018. In production, the model would need retraining on a sliding window, with drift monitoring."
+      - "The stream is an accelerated replay of history, with a single Kafka broker and a local cluster on an 8 GB machine. Kafka replication and tolerance to a broker failure are not demonstrated."
+---
