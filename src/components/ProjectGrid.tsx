@@ -94,7 +94,7 @@ export function ProjectGrid({
             {p.team ? <p className="mt-3 text-sm font-medium">{p.team}</p> : null}
             {p.todo ? (
               <p className="mt-3 border-l-2 border-accent pl-3 text-sm leading-relaxed">
-                <span className="font-semibold">{labels.todo} : </span>
+                <span className="font-semibold">{labels.todo}</span>{" "}
                 {p.todo}
               </p>
             ) : null}
