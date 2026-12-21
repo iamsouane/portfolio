@@ -166,7 +166,7 @@ export const cv = {
         en: "Bachelor's in Application Development and Administration",
       },
       school: "Université Alioune Diop de Bambey (UADB)",
-      dates: { fr: "2021 – 2024", en: "2021 – 2024" },
+      dates: { fr: "2021 – 2025", en: "2021 – 2025" },
       note: { fr: "Mention Assez Bien.", en: "Graduated with honours (mention Assez Bien)." },
     },
     {
