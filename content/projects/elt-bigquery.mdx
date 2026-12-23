@@ -4,7 +4,7 @@ category: data
 status: planned
 title: { fr: "ELT dans le cloud avec BigQuery", en: "Cloud ELT with BigQuery" }
 summary:
-  fr: "Le pipeline ELT porté sur Google Cloud : chargement dans BigQuery, tables partitionnées, modèles dbt, et coût de chaque exécution mesuré dans l'offre gratuite."
-  en: "The ELT pipeline moved to Google Cloud: loading into BigQuery, partitioned tables, dbt models, and the cost of each run measured within the free tier."
-stack: ["BigQuery", "dbt", "Cloud Storage", "Airflow"]
+  fr: "Ce projet portera la chaîne ELT sur Google Cloud : Airbyte (open source) ingérera une API ou un Google Sheet dans BigQuery, dbt transformera les données, avec tests et documentation, Airflow (ou Cloud Scheduler) orchestrera l'ensemble et Looker Studio affichera le tableau de bord."
+  en: "This project will take the ELT pipeline to Google Cloud: Airbyte (open source) will ingest an API or a Google Sheet into BigQuery, dbt will handle the transformations, with tests and documentation, Airflow (or Cloud Scheduler) will orchestrate the runs, and Looker Studio will serve the dashboard."
+stack: ["BigQuery", "dbt", "Airflow", "Airbyte", "Looker Studio"]
 ---
