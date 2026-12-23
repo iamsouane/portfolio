@@ -12,8 +12,8 @@ export const cv = {
   } as L,
   location: { fr: "Dakar, Sénégal", en: "Dakar, Senegal" } as L,
   profile: {
-    fr: "Étudiant en Master 2 Systèmes d'Information, développeur full-stack junior avec trois expériences en React, Laravel et Supabase, dont l'interface de la librairie en ligne begglire.com. Je m'oriente vers le Data Engineering, avec des bases en SQL, Python (pandas, scikit-learn), bases de données réparties et deux pipelines de machine learning publiés sur GitHub. Je recherche un stage en Data Engineering ou en développement full-stack ou backend.",
-    en: "Master's student in Information Systems (M2) and junior full-stack developer with three hands-on experiences in React, Laravel and Supabase, including the interface of the online bookstore begglire.com. Moving toward Data Engineering, with foundations in SQL, Python (pandas, scikit-learn), distributed databases and two machine learning pipelines published on GitHub. Seeking an internship in Data Engineering or in full-stack or backend development.",
+    fr: "Étudiant en Master 2 Systèmes d'Information, développeur full-stack junior avec trois expériences en React, Laravel et Supabase, dont l'interface de la librairie en ligne begglire.com. Je m'oriente vers le Data Engineering, avec des bases en SQL, Python (pandas, scikit-learn), bases de données réparties et deux pipelines de machine learning publiés sur GitHub. Je recherche un stage ou un premier emploi en Data Engineering, en développement full-stack ou backend.",
+    en: "Master's student in Information Systems (M2) and junior full-stack developer with three hands-on experiences in React, Laravel and Supabase, including the interface of the online bookstore begglire.com. Moving toward Data Engineering, with foundations in SQL, Python (pandas, scikit-learn), distributed databases and two machine learning pipelines published on GitHub. I am looking for an internship or a first job in Data Engineering, full-stack or backend development.",
   } as L,
   skills: [
     {
