@@ -111,6 +111,15 @@ export const cv = {
   }[],
   projects: [
     {
+      name: "Linea Concept",
+      slug: "linea-concept",
+      text: {
+        fr: "projet client, site vitrine administrable depuis un téléphone (Astro, Sanity, Cloudflare Pages).",
+        en: "client project, showcase site managed from a phone (Astro, Sanity, Cloudflare Pages).",
+      },
+      link: { label: "lineaconcept221.com", href: "https://lineaconcept221.com" },
+    },
+    {
       name: "Olist streaming",
       slug: "olist-streaming",
       text: {

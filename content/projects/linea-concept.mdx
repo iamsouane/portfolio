@@ -1,17 +1,105 @@
 ---
-order: 6
+order: 0
 category: fullstack
-status: in-progress
-title: { fr: "Linea Concept", en: "Linea Concept" }
+status: done
+title: { fr: "Linea Concept : site vitrine administrable", en: "Linea Concept: a showcase site the client runs" }
 summary:
-  fr: "Le site d'une entreprise sénégalaise de design et d'aménagement intérieur. Chaque page mène à une demande de devis sur WhatsApp, le site reste léger sur un réseau mobile lent, et le client publie lui-même ses réalisations et ses prix depuis Sanity Studio."
-  en: "The website of a Senegalese interior design and fit-out company. Every page leads to a quote request on WhatsApp, the site stays light on slow mobile networks, and the client publishes their own projects and prices from Sanity Studio."
+  fr: "Identité visuelle, site et mise en ligne pour une entreprise de décoration intérieure à Dakar. Le client ajoute ses réalisations avant/après et modifie ses prix depuis son téléphone, sans développeur."
+  en: "Visual identity, website and launch for an interior decoration company in Dakar. The client adds before/after projects and changes prices from a phone, with no developer involved."
 period: { fr: "Décembre 2026", en: "December 2026" }
 context:
-  fr: "Projet client, réalisé seul"
-  en: "Client project, built on my own"
-stack: ["Astro", "TypeScript", "Sanity", "Playwright", "Lighthouse CI", "Cloudflare Pages"]
-todo:
-  fr: "mettre en ligne la première tranche sur Cloudflare Pages et publier le Studio pour le client, puis livrer les réalisations, les pôles et les tarifs."
-  en: "put the first slice live on Cloudflare Pages and publish the Studio for the client, then ship the project gallery, service pages and pricing."
+  fr: "Projet client, réalisé seul, pour une entreprise de décoration intérieure et de faux plafonds BA13 à Dakar"
+  en: "Client project, built on my own, for an interior decoration and plasterboard ceiling company in Dakar"
+stack: ["Astro", "TypeScript", "Sanity", "Cloudflare Pages", "GitHub Actions", "Playwright"]
+links:
+  demo: "https://lineaconcept221.com"
+linksNote:
+  fr: "Le code est dans un dépôt privé, car il appartient à un projet client."
+  en: "The code is in a private repository, as it belongs to a client project."
+detail:
+  problem:
+    fr:
+      - "L'ancien site de l'entreprise ne présentait qu'une partie de ses métiers et affichait un numéro WhatsApp périmé. Le client ne pouvait rien y modifier seul."
+      - "Il lui fallait un site léger sur un réseau mobile lent, qui mène à une demande de devis sur WhatsApp, et qu'il puisse tenir à jour lui-même depuis son téléphone."
+    en:
+      - "The company's previous site showed only part of its work and an outdated WhatsApp number. The client could not change anything on their own."
+      - "They needed a site that stays light on slow mobile networks, leads to a quote request on WhatsApp, and can be kept up to date from a phone."
+  solution:
+    fr:
+      - "Le site est généré en pages statiques avec Astro : accueil, quatre pôles, réalisations avant/après, tarifs, à propos, contact et mentions légales. Chaque page propose WhatsApp ou l'appel, et le formulaire de devis compose un message WhatsApp sans rien stocker."
+      - "Les contenus sont dans Sanity Studio. Publier une réalisation ou un prix déclenche un webhook, qui appelle un deploy hook de Cloudflare Pages : le site se reconstruit et se met à jour tout seul."
+      - "Le Studio et la construction du site appliquent les mêmes règles. Une réalisation incomplète est laissée de côté sans bloquer le reste, et un contrôle quotidien sur GitHub Actions prévient si le site n'est plus à jour."
+    en:
+      - "The site is built as static pages with Astro: home, four service areas, before/after projects, prices, about, contact and legal notice. Every page offers WhatsApp or a phone call, and the quote form writes a WhatsApp message without storing anything."
+      - "Content lives in Sanity Studio. Publishing a project or a price fires a webhook that calls a Cloudflare Pages deploy hook: the site rebuilds and updates itself."
+      - "The Studio and the site build apply the same rules. An incomplete project is left out without blocking the rest, and a daily check on GitHub Actions raises an alert if the site falls out of date."
+  role:
+    fr:
+      - "Relation client : recueil du besoin et suivi jusqu'à la livraison, avec un guide d'utilisation illustré."
+      - "Cadrage : PRD, spécifications, découpage en tranches et critères de validation."
+      - "Mise en production : domaine, DNS, HTTPS, redirection 301 de www et hébergement sur Cloudflare Pages."
+      - "Administration : Sanity Studio avec des droits distincts (le client gère ses réalisations et ses prix, les réglages du site sont verrouillés), webhook et deploy hook."
+      - "Recette sur Mac et iPhone, avec des tests Playwright sur les deux formats."
+      - "SEO et mesure : Search Console, sitemap et Cloudflare Web Analytics, sans cookie."
+      - "Protection des données : accord des clients avant de publier leurs photos, floutage des autres personnes visibles, secrets gardés hors du code."
+    en:
+      - "Client relationship: gathering requirements and following up through to delivery, with an illustrated user guide."
+      - "Scoping: PRD, specifications, delivery in slices and acceptance criteria."
+      - "Going live: domain, DNS, HTTPS, 301 redirect from www and hosting on Cloudflare Pages."
+      - "Administration: Sanity Studio with separate rights (the client manages projects and prices, site settings are locked), webhook and deploy hook."
+      - "Acceptance testing on Mac and iPhone, with Playwright tests at both sizes."
+      - "SEO and analytics: Search Console, sitemap and cookie-free Cloudflare Web Analytics."
+      - "Data protection: customers' consent before publishing their photos, blurring of anyone else visible, secrets kept out of the code."
+  pipeline:
+    - kind: { fr: "Saisie", en: "Editing" }
+      name: { fr: "Sanity Studio", en: "Sanity Studio" }
+      note: { fr: "le client publie une réalisation ou un prix, depuis son téléphone", en: "the client publishes a project or a price, from a phone" }
+    - kind: { fr: "Déclenchement", en: "Trigger" }
+      name: { fr: "Webhook et deploy hook", en: "Webhook and deploy hook" }
+      note: { fr: "seule une publication relance le site, pas un brouillon", en: "only a publication rebuilds the site, not a draft" }
+    - kind: { fr: "Construction", en: "Build" }
+      name: { fr: "Astro sur Cloudflare Pages", en: "Astro on Cloudflare Pages" }
+      note: { fr: "pages statiques, puis contrôle automatique des contenus", en: "static pages, then an automatic content check" }
+    - kind: { fr: "En ligne", en: "Live" }
+      name: { fr: "lineaconcept221.com", en: "lineaconcept221.com" }
+      note: { fr: "HTTPS, www redirigé en 301", en: "HTTPS, www redirected with a 301" }
+      flow: { fr: "38 à 46 s après la publication", en: "38 to 46 s after publishing" }
+    - kind: { fr: "Exploitation", en: "Operations" }
+      name: { fr: "GitHub Actions", en: "GitHub Actions" }
+      note: { fr: "contrôle quotidien du site, sauvegarde hebdomadaire des contenus et des photos", en: "daily site check, weekly backup of content and photos" }
+  results:
+    - value: { fr: "98 à 100", en: "98 to 100" }
+      label: { fr: "sur 100 en performance dans Lighthouse mobile, sur le site en ligne (médiane de trois passages) : 100 sur 10 des 11 pages, 98 sur la page Réalisations ; passage le plus bas : 78", en: "out of 100 for performance in mobile Lighthouse, on the live site (median of three runs): 100 on 10 of the 11 pages, 98 on the projects page; lowest single run: 78" }
+      source: "Lighthouse 13.6, site en production (25/12/2026)"
+    - value: { fr: "100", en: "100" }
+      label: { fr: "sur 100 en accessibilité dans Lighthouse mobile, sur le site en ligne : 11 pages, trois passages chacune", en: "out of 100 for accessibility in mobile Lighthouse, on the live site: 11 pages, three runs each" }
+      source: "Lighthouse 13.6, site en production (25/12/2026)"
+    - value: { fr: "38 à 46 s", en: "38 to 46 s" }
+      label: { fr: "entre la publication dans Sanity et la mise à jour du site en ligne, sur trois publications mesurées", en: "between publishing in Sanity and the live site being updated, over three measured publications" }
+      source: "docs/mise-en-ligne.md, docs/reprise.md"
+    - value: { fr: "5 documents, 6 photos", en: "5 documents, 6 photos" }
+      label: { fr: "retrouvés à l'identique lors d'un essai réel de restauration de la sauvegarde", en: "recovered intact in a real restore test of the backup" }
+      source: "docs/sauvegarde.md"
+    - value: { fr: "3", en: "3" }
+      label: { fr: "tranches livrées et mises en ligne l'une après l'autre : vitrine et WhatsApp, réalisations, puis pôles, tarifs et à propos", en: "slices delivered and put live one after the other: showcase and WhatsApp, projects, then service areas, prices and about" }
+      source: "docs/prd-site.md, specs/001 à 003"
+  figures:
+    - src: "/projects/linea-concept/accueil.webp"
+      width: 1600
+      height: 900
+      alt:
+        fr: "Page d'accueil de Linea Concept sur ordinateur : menu Intérieur, Travaux, Événementiel, Extérieur, Réalisations, Tarifs et À propos ; titre « Conçu en 3D, réalisé par nos équipes. » ; boutons « Écrire sur WhatsApp » et « Appeler » ; à droite, le logo en forme de maison, couleur terracotta."
+        en: "Linea Concept home page on a computer: menu with Intérieur, Travaux, Événementiel, Extérieur, Réalisations, Tarifs and À propos; headline “Conçu en 3D, réalisé par nos équipes.”; buttons “Écrire sur WhatsApp” and “Appeler”; on the right, the house-shaped logo in terracotta."
+      labels:
+        en: "Site in French: “Conçu en 3D, réalisé par nos équipes” (designed in 3D, built by our teams), Écrire sur WhatsApp (message on WhatsApp), Appeler (call), Demander un devis (request a quote)."
+      caption:
+        fr: "La page d'accueil du site en ligne, le 25 décembre 2026. Le numéro de téléphone du client est masqué sur la capture."
+        en: "The live home page on 25 December 2026. The client's phone number is hidden in the screenshot."
+  limits:
+    fr:
+      - "Les scores Lighthouse viennent d'un téléphone simulé, pas de vrais visiteurs. Trois passages sur 33 sont descendus entre 78 et 91, à cause d'une première connexion lente au moment de la mesure. Sur la page Réalisations, le comparateur avant/après provoque un léger décalage à l'affichage. Le délai de publication repose sur trois mesures, à quelques secondes près."
+      - "La restauration a été essayée dans un espace séparé, pas sur les contenus en production."
+    en:
+      - "Lighthouse scores come from a simulated phone, not from real visitors. Three runs out of 33 dropped to between 78 and 91 because of a slow first connection at the time of measurement. On the projects page, the before/after slider causes a slight layout shift. The publishing delay rests on three measurements, accurate to within a few seconds."
+      - "The restore was tested in a separate dataset, not on the production content."
 ---
