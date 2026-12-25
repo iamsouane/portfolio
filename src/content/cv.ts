@@ -42,7 +42,7 @@ export const cv = {
   ] as { label: L; items: string | L }[],
   experience: [
     {
-      role: { fr: "Développeur Frontend (stage)", en: "Frontend Developer (internship)" },
+      role: { fr: "Développeur Full-Stack (stage)", en: "Full-Stack Developer (internship)" },
       org: "Bëgg Lire",
       dates: { fr: "Janvier – Mars 2026", en: "January – March 2026" },
       context: {
