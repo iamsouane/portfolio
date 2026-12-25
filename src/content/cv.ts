@@ -114,8 +114,8 @@ export const cv = {
       name: "Linea Concept",
       slug: "linea-concept",
       text: {
-        fr: "projet client, site vitrine administrable depuis un téléphone (Astro, Sanity, Cloudflare Pages).",
-        en: "client project, showcase site managed from a phone (Astro, Sanity, Cloudflare Pages).",
+        fr: "projet client, refonte du logo et charte graphique, site vitrine administrable depuis un téléphone (Astro, Sanity, Cloudflare Pages).",
+        en: "client project, logo redesign and brand guidelines, showcase site managed from a phone (Astro, Sanity, Cloudflare Pages).",
       },
       link: { label: "lineaconcept221.com", href: "https://lineaconcept221.com" },
     },
